@@ -7,23 +7,23 @@ function Badge({
   className = ''
 }) {
   const variantStyles = {
-    neutral: 'bg-white/5 border-white/10 text-gray-300',
-    primary: 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300',
-    success: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300',
-    warning: 'bg-amber-500/15 border-amber-500/30 text-amber-300',
-    danger: 'bg-red-500/15 border-red-500/30 text-red-300'
+    neutral: 'bg-panel border-line text-muted',
+    primary: 'bg-accent-soft/60 border-accent/25 text-accent',
+    success: 'bg-success-soft border-success/25 text-success',
+    warning: 'bg-highlight/60 border-amber-300 text-ink',
+    danger: 'bg-danger-soft border-danger/25 text-danger'
   };
 
   const dotColors = {
-    neutral: 'bg-gray-400',
-    primary: 'bg-indigo-400',
-    success: 'bg-emerald-400',
-    warning: 'bg-amber-400',
-    danger: 'bg-red-400'
+    neutral: 'bg-muted',
+    primary: 'bg-accent',
+    success: 'bg-success',
+    warning: 'bg-amber-600',
+    danger: 'bg-danger'
   };
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full border ${variantStyles[variant]} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-[6px] border ${variantStyles[variant]} ${className}`}>
       {dot && <span className={`w-1.5 h-1.5 rounded-full ${dotColors[variant]}`}></span>}
       {children}
     </span>

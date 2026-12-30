@@ -386,7 +386,7 @@ function EditorInner() {
     return { words, chars };
   };
 
-  const { words, chars } = calculateStats();
+  const { words } = calculateStats();
   const activeCommentsCount = comments.filter((c) => !c.resolved).length;
 
   const modules = {
@@ -402,8 +402,8 @@ function EditorInner() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-dark-900 flex flex-col items-center justify-center text-gray-400 gap-3 font-outfit">
-        <div className="w-10 h-10 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
+      <div className="min-h-screen bg-page flex flex-col items-center justify-center text-muted gap-3 font-body">
+        <div className="w-10 h-10 border-4 border-line border-t-accent rounded-full animate-spin"></div>
         <span className="text-sm font-medium">Connecting to live workspace...</span>
       </div>
     );
@@ -411,14 +411,14 @@ function EditorInner() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-dark-900 flex flex-col items-center justify-center p-4 font-outfit">
-        <div className="max-w-md w-full bg-dark-800 border border-red-500/30 rounded-2xl p-8 text-center">
+      <div className="min-h-screen bg-page flex flex-col items-center justify-center p-4 font-body">
+        <div className="max-w-md w-full bg-page border border-danger/30 rounded-[6px] p-8 text-center">
           <div className="text-4xl mb-4">⚠️</div>
-          <h2 className="text-xl font-bold text-white mb-2">Failed to Open Document</h2>
-          <p className="text-gray-400 text-sm mb-6">{error}</p>
+          <h2 className="text-xl font-semibold font-heading text-ink mb-2">Failed to Open Document</h2>
+          <p className="text-muted text-sm mb-6">{error}</p>
           <Link
             to="/dashboard"
-            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
+            className="inline-block px-5 py-2.5 bg-accent hover:bg-accent-hover text-white text-sm font-semibold rounded-[6px] transition-colors"
           >
             ← Back to Dashboard
           </Link>
@@ -430,40 +430,43 @@ function EditorInner() {
   const owner = doc?.owner || { name: 'Owner', email: 'owner@collabspace.com' };
 
   return (
-    <div className="min-h-screen bg-dark-900 text-gray-100 flex flex-col font-outfit">
+    <div className="min-h-screen bg-page text-ink flex flex-col font-body">
       {/* Top Header */}
-      <header className="sticky top-0 z-20 bg-dark-900/90 backdrop-blur-xl border-b border-white/10 px-6 py-3 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-20 bg-panel border-b border-line px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
         {/* Left: Back & Title Edit */}
-        <div className="flex items-center gap-3 flex-1 max-w-2xl">
+        <div className="flex items-center gap-2.5 flex-1 min-w-[200px] max-w-2xl">
           <button
+            type="button"
             onClick={() => navigate('/dashboard')}
             title="Back to Dashboard"
-            className="px-3 py-1.5 bg-dark-800 hover:bg-white/5 border border-white/5 rounded-xl text-gray-400 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            className="px-2.5 py-1.5 bg-page hover:bg-panel border border-line rounded-[6px] text-muted hover:text-ink text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
           >
             <span>←</span>
             <span className="hidden sm:inline">Dashboard</span>
           </button>
 
           {/* Icon Selector */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
+              type="button"
               onClick={() => setShowIconPicker(!showIconPicker)}
               title="Change icon"
-              className="w-9 h-9 rounded-xl bg-dark-800 border border-white/10 hover:border-indigo-500/40 text-xl flex items-center justify-center transition cursor-pointer"
+              className="w-9 h-9 rounded-[6px] bg-page border border-line hover:border-accent text-lg flex items-center justify-center transition-colors cursor-pointer"
             >
               {icon}
             </button>
 
             {showIconPicker && (
-              <div className="absolute left-0 top-12 z-30 p-2 bg-dark-800 border border-white/10 rounded-xl shadow-2xl flex flex-wrap gap-1.5 w-48 animate-fadeIn">
+              <div className="absolute left-0 top-11 z-30 p-2 bg-page border border-line rounded-[6px] shadow-panel flex flex-wrap gap-1.5 w-48 animate-fadeIn">
                 {availableIcons.map((ic) => (
                   <button
                     key={ic}
+                    type="button"
                     onClick={() => {
                       updateIcon(ic);
                       setShowIconPicker(false);
                     }}
-                    className="w-8 h-8 rounded-lg hover:bg-white/10 text-base flex items-center justify-center transition cursor-pointer"
+                    className="w-8 h-8 rounded-[6px] hover:bg-panel text-base flex items-center justify-center transition-colors cursor-pointer"
                   >
                     {ic}
                   </button>
@@ -478,42 +481,43 @@ function EditorInner() {
             value={title}
             onChange={(e) => updateTitle(e.target.value)}
             placeholder="Untitled Document"
-            className="flex-1 px-3 py-1.5 bg-transparent hover:bg-white/5 focus:bg-dark-800/80 border border-transparent focus:border-indigo-500/40 rounded-xl font-bold font-grotesk text-lg text-white placeholder-gray-500 focus:outline-none transition"
+            className="flex-1 min-w-0 px-2.5 py-1.5 bg-transparent hover:bg-page focus:bg-page border border-transparent focus:border-accent rounded-[6px] font-semibold font-heading text-lg text-ink placeholder-muted/70 focus:outline-none transition-colors"
           />
         </div>
 
         {/* Right: Presence Avatars, Comments, History, Save Status, Share */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {/* Active Online Users Avatars Stack */}
-          <div className="hidden lg:flex items-center -space-x-2">
+          <div className="hidden lg:flex items-center -space-x-2 mr-1">
             <div className="relative" title={`${owner.name} (Owner)`}>
               <Avatar name={owner.name} email={owner.email} size="sm" />
-              <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-dark-900 animate-pulse"></span>
+              <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-success ring-2 ring-panel animate-pulse"></span>
             </div>
 
             {activeUsers.map((u) => (
               <div key={u.id} className="relative" title={`${u.name || u.email} (Online)`}>
                 <Avatar name={u.name || 'User'} email={u.email} size="sm" />
-                <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-dark-900"></span>
+                <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-success ring-2 ring-panel"></span>
               </div>
             ))}
           </div>
 
           {/* Word Counter */}
-          <div className="hidden md:flex items-center gap-2 text-xs text-gray-400 bg-dark-800/60 border border-white/5 px-3 py-1.5 rounded-xl font-mono">
+          <div className="hidden md:flex items-center text-xs text-muted bg-page border border-line px-2.5 py-1.5 rounded-[6px] font-mono">
             <span>{words} words</span>
           </div>
 
           {/* Version History Button */}
           <button
+            type="button"
             onClick={() => setIsVersionDrawerOpen(true)}
             title="View Version History"
-            className="px-3 py-1.5 bg-dark-800 hover:bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            className="px-2.5 py-1.5 bg-page hover:bg-panel border border-line rounded-[6px] text-ink text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <span>📜</span>
             <span className="hidden sm:inline">History</span>
             {versions.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-dark-700 text-gray-400 text-[10px] font-mono">
+              <span className="px-1.5 py-0.5 rounded-[4px] bg-panel text-muted text-[10px] font-mono">
                 {versions.length}
               </span>
             )}
@@ -521,25 +525,28 @@ function EditorInner() {
 
           {/* Comments Toggle Button */}
           <button
+            type="button"
             onClick={() => setIsCommentSidebarOpen(!isCommentSidebarOpen)}
             title="Toggle Comments"
-            className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-[6px] border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
               isCommentSidebarOpen
-                ? 'bg-indigo-600 border-indigo-500 text-white'
-                : 'bg-dark-800 hover:bg-white/5 border-white/10 text-gray-300 hover:text-white'
+                ? 'bg-accent border-accent text-white'
+                : 'bg-page hover:bg-panel border-line text-ink'
             }`}
           >
             <span>💬</span>
             <span className="hidden sm:inline">Comments</span>
             {activeCommentsCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-indigo-500 text-white text-[10px] font-bold">
+              <span className={`px-1.5 py-0.5 rounded-[4px] text-[10px] font-bold ${
+                isCommentSidebarOpen ? 'bg-page text-accent' : 'bg-highlight/70 text-ink'
+              }`}>
                 {activeCommentsCount}
               </span>
             )}
           </button>
 
           {/* Live Status Pill */}
-          <div className="flex items-center">
+          <div className="hidden sm:flex items-center">
             {saveStatus === 'saving' && <Badge variant="primary" dot>Saving...</Badge>}
             {saveStatus === 'saved' && <Badge variant="success">✓ Live Sync</Badge>}
             {saveStatus === 'unsaved' && <Badge variant="warning" dot>Unsaved...</Badge>}
@@ -559,14 +566,15 @@ function EditorInner() {
       </header>
 
       {/* Main Rich Text Editor Canvas */}
-      <main className="flex-1 flex flex-col items-center p-4 sm:p-8 relative">
-        <div className="max-w-4xl w-full bg-dark-800/60 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl p-6 sm:p-10 flex-1 flex flex-col min-h-[750px] relative">
+      <main className="flex-1 flex flex-col items-center px-4 sm:px-8 py-6 sm:py-10 bg-page relative">
+        <div className="max-w-4xl w-full bg-page border border-line rounded-[6px] p-5 sm:p-10 flex-1 flex flex-col min-h-[720px] relative">
           {/* Multi-User Cursor Overlay */}
           <CursorOverlay cursors={remoteCursors} quillRef={quillRef} />
 
           {/* Floating Highlight "Add Comment" Button */}
           {floatingTooltip && (
             <button
+              type="button"
               onClick={() => {
                 setPendingHighlight({
                   text: floatingTooltip.text,
@@ -580,7 +588,7 @@ function EditorInner() {
                 left: `${floatingTooltip.left}px`,
                 transform: 'translateX(-50%)'
               }}
-              className="absolute z-30 px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-full shadow-xl shadow-indigo-500/20 flex items-center gap-1.5 transition cursor-pointer animate-fadeIn"
+              className="absolute z-30 px-3 py-1 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-[6px] shadow-soft flex items-center gap-1.5 transition-colors cursor-pointer animate-fadeIn"
             >
               <span>💬</span>
               <span>Comment</span>
@@ -594,7 +602,7 @@ function EditorInner() {
             value={content}
             onChange={updateContent}
             modules={modules}
-            placeholder="Type '/' or start writing your collaborative document here..."
+            placeholder="Start writing your collaborative document here..."
             className="collabspace-editor flex-1 flex flex-col"
           />
         </div>

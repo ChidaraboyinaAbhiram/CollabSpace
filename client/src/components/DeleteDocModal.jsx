@@ -20,39 +20,43 @@ function DeleteDocModal({ doc, isOpen, onClose, onConfirmDelete }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-      <div className="max-w-md w-full bg-dark-800 border border-white/10 rounded-2xl p-6 shadow-2xl">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 animate-fadeIn">
+      <div className="fixed inset-0" onClick={onClose}></div>
+
+      <div
+        className="relative z-10 max-w-md w-full bg-page border border-line rounded-[6px] p-6 shadow-panel animate-scaleUp"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Warning Icon & Heading */}
-        <div className="flex items-center gap-3 text-red-400 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-xl">
+        <div className="flex items-center gap-3 text-danger mb-4">
+          <div className="w-10 h-10 rounded-[6px] bg-danger-soft border border-danger/25 flex items-center justify-center text-lg shrink-0">
             ⚠️
           </div>
           <div>
-            <h2 className="text-lg font-bold font-grotesk text-white">Delete Document</h2>
-            <p className="text-xs text-gray-400">This action cannot be undone.</p>
+            <h2 className="text-lg font-semibold font-heading text-ink">Delete Document</h2>
+            <p className="text-xs text-muted">This action cannot be undone.</p>
           </div>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs flex items-center gap-2">
+          <div className="mb-4 p-3 bg-danger-soft border border-danger/30 rounded-[6px] text-danger text-xs flex items-center gap-2">
             <span>⚠️</span>
             <span>{error}</span>
           </div>
         )}
 
-        <p className="text-sm text-gray-300 mb-6">
+        <p className="text-sm text-muted mb-6 leading-relaxed">
           Are you sure you want to permanently delete{' '}
-          <span className="font-semibold text-white">"{doc.title || 'Untitled Document'}"</span>?
+          <span className="font-semibold text-ink">"{doc.title || 'Untitled Document'}"</span>?
         </p>
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/5">
+        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-line">
           <button
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="px-4 py-2.5 text-sm text-gray-400 hover:text-white hover:bg-white/5 rounded-xl transition"
+            className="px-4 py-2 text-sm font-medium text-muted hover:text-ink hover:bg-panel border border-transparent hover:border-line rounded-[6px] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -60,11 +64,11 @@ function DeleteDocModal({ doc, isOpen, onClose, onConfirmDelete }) {
             type="button"
             onClick={handleDelete}
             disabled={isDeleting}
-            className="px-5 py-2.5 bg-red-600 hover:bg-red-500 disabled:bg-red-600/40 text-white text-sm font-semibold rounded-xl shadow-lg shadow-red-600/25 transition flex items-center gap-2"
+            className="px-4 py-2 bg-danger hover:bg-danger-hover disabled:opacity-50 text-white text-sm font-semibold rounded-[6px] transition-colors flex items-center gap-2 cursor-pointer"
           >
             {isDeleting ? (
               <>
-                <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                <div className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>
                 <span>Deleting...</span>
               </>
             ) : (
@@ -72,7 +76,6 @@ function DeleteDocModal({ doc, isOpen, onClose, onConfirmDelete }) {
             )}
           </button>
         </div>
-
       </div>
     </div>
   );

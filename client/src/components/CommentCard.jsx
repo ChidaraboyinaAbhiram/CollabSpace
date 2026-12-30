@@ -41,38 +41,39 @@ function CommentCard({
   });
 
   return (
-    <div className={`p-3.5 rounded-xl border transition-all ${
+    <div className={`p-3.5 rounded-[6px] border transition-colors ${
       comment.resolved
-        ? 'bg-dark-900/40 border-white/5 opacity-75'
-        : 'bg-dark-800/80 border-white/10 shadow-lg hover:border-indigo-500/30'
+        ? 'bg-panel border-line opacity-80'
+        : 'bg-page border-line hover:border-accent/40'
     }`}>
       {/* Anchored Highlight Quote (if any) */}
       {comment.highlightedText && (
-        <div className="mb-2.5 px-2.5 py-1.5 bg-amber-500/10 border-l-2 border-amber-400 rounded-r-lg text-xs text-amber-200/90 italic truncate">
+        <div className="mb-2.5 px-2.5 py-1.5 bg-highlight/45 border-l-2 border-amber-500 rounded-r-[4px] text-xs text-ink italic truncate">
           "{comment.highlightedText}"
         </div>
       )}
 
       {/* Author Header & Actions */}
       <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <Avatar name={author.name} email={author.email} size="sm" />
-          <div>
-            <div className="text-xs font-semibold text-white">{author.name}</div>
-            <div className="text-[10px] text-gray-400">{formattedDate}</div>
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-ink truncate">{author.name}</div>
+            <div className="text-[10px] text-muted">{formattedDate}</div>
           </div>
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           {/* Resolve / Re-open Toggle */}
           <button
+            type="button"
             onClick={() => onResolve(comment.id, !comment.resolved)}
             title={comment.resolved ? 'Re-open thread' : 'Mark as resolved'}
-            className={`px-2 py-1 rounded-lg text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
+            className={`px-2 py-1 rounded-[6px] text-xs font-medium border transition-colors cursor-pointer flex items-center gap-1 ${
               comment.resolved
-                ? 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30'
-                : 'bg-white/5 text-gray-400 hover:text-emerald-400 hover:bg-emerald-500/10'
+                ? 'bg-success-soft border-success/25 text-success hover:bg-success/15'
+                : 'bg-panel border-line text-muted hover:text-success hover:border-success/40'
             }`}
           >
             <span>✓</span>
@@ -82,9 +83,11 @@ function CommentCard({
           {/* Delete Button (Author only) */}
           {isAuthor && (
             <button
+              type="button"
               onClick={() => onDelete(comment.id)}
               title="Delete comment"
-              className="p-1 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg text-xs transition cursor-pointer"
+              aria-label="Delete comment"
+              className="p-1 text-muted hover:text-danger hover:bg-danger-soft rounded-[6px] text-xs transition-colors cursor-pointer"
             >
               🗑️
             </button>
@@ -93,23 +96,23 @@ function CommentCard({
       </div>
 
       {/* Main Comment Body */}
-      <p className="text-xs text-gray-200 leading-relaxed break-words mb-2 pl-1">
+      <p className="text-xs text-ink leading-relaxed break-words mb-2 pl-1">
         {comment.content}
       </p>
 
       {/* Nested Replies List */}
       {replies.length > 0 && (
-        <div className="mt-3 pl-3 border-l border-white/10 space-y-2">
+        <div className="mt-3 pl-3 border-l-2 border-line space-y-2">
           {replies.map((reply) => (
-            <div key={reply.id} className="bg-dark-900/60 p-2.5 rounded-lg border border-white/5">
+            <div key={reply.id} className="bg-panel p-2.5 rounded-[6px] border border-line">
               <div className="flex items-center gap-2 mb-1">
                 <Avatar name={reply.author?.name} email={reply.author?.email} size="sm" />
-                <span className="text-[11px] font-medium text-white">{reply.author?.name}</span>
-                <span className="text-[9px] text-gray-500">
+                <span className="text-[11px] font-semibold text-ink">{reply.author?.name}</span>
+                <span className="text-[10px] text-muted">
                   {new Date(reply.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
-              <p className="text-xs text-gray-300 break-words pl-1">{reply.content}</p>
+              <p className="text-xs text-ink break-words pl-1">{reply.content}</p>
             </div>
           ))}
         </div>
@@ -117,11 +120,12 @@ function CommentCard({
 
       {/* Reply Action Button / Input */}
       {!comment.resolved && (
-        <div className="mt-2.5 pt-2 border-t border-white/5">
+        <div className="mt-2.5 pt-2 border-t border-line">
           {!showReplyInput ? (
             <button
+              type="button"
               onClick={() => setShowReplyInput(true)}
-              className="text-[11px] font-medium text-indigo-400 hover:text-indigo-300 transition cursor-pointer flex items-center gap-1"
+              className="text-[11px] font-semibold text-accent hover:text-accent-hover transition-colors cursor-pointer flex items-center gap-1"
             >
               <span>💬</span>
               <span>Reply</span>
@@ -134,7 +138,7 @@ function CommentCard({
                 placeholder="Write a reply..."
                 rows={2}
                 autoFocus
-                className="w-full px-2.5 py-1.5 bg-dark-900/80 border border-white/10 focus:border-indigo-500/50 rounded-lg text-xs text-white placeholder-gray-500 focus:outline-none resize-none"
+                className="w-full px-2.5 py-1.5 bg-page border border-line focus:border-accent focus:ring-2 focus:ring-accent/20 rounded-[6px] text-xs text-ink placeholder-muted/70 focus:outline-none resize-none"
               />
               <div className="flex items-center justify-end gap-1.5">
                 <Button

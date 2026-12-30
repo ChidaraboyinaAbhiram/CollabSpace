@@ -1,5 +1,21 @@
 import React, { useEffect, useState } from 'react';
 
+// Map bright server cursor colors to high-contrast solid colors readable on white
+const ACCESSIBLE_CURSOR_MAP = {
+  '#6366f1': '#0F766E',
+  '#10b981': '#2F7D32',
+  '#f59e0b': '#B45309',
+  '#ec4899': '#BE185D',
+  '#06b6d4': '#0E7490',
+  '#8b5cf6': '#6D28D9',
+  '#f97316': '#C2410C',
+};
+
+function toReadableColor(hex = '') {
+  const key = String(hex).toLowerCase();
+  return ACCESSIBLE_CURSOR_MAP[key] || '#0F766E';
+}
+
 function CursorOverlay({ cursors = {}, quillRef }) {
   const [positions, setPositions] = useState([]);
 
@@ -20,12 +36,12 @@ function CursorOverlay({ cursors = {}, quillRef }) {
         return {
           userId,
           name: user?.name || 'Collaborator',
-          color: user?.color || '#6366f1',
+          color: toReadableColor(user?.color),
           top: bounds.top,
           left: bounds.left,
           height: bounds.height || 20
         };
-      } catch (err) {
+      } catch {
         return null;
       }
     }).filter(Boolean);
@@ -46,7 +62,7 @@ function CursorOverlay({ cursors = {}, quillRef }) {
             left: `${pos.left}px`
           }}
         >
-          {/* Vertical Colored Cursor Carat Line */}
+          {/* Vertical Solid Cursor Caret Line */}
           <div
             className="w-0.5 rounded-full"
             style={{
@@ -57,7 +73,7 @@ function CursorOverlay({ cursors = {}, quillRef }) {
 
           {/* Floating User Name Tag */}
           <div
-            className="absolute -top-5 left-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white shadow-md whitespace-nowrap select-none animate-fadeIn"
+            className="absolute -top-5 left-0 px-1.5 py-0.5 rounded-[4px] text-[10px] font-semibold text-white whitespace-nowrap select-none animate-fadeIn"
             style={{ backgroundColor: pos.color }}
           >
             {pos.name}

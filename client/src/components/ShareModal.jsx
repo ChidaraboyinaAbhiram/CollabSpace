@@ -70,13 +70,13 @@ function ShareModal({
           </div>
 
           <div className="w-full sm:w-auto">
-            <label className="block text-xs font-semibold text-gray-300 mb-1.5 uppercase tracking-wider">
+            <label className="block text-xs font-semibold text-ink mb-1.5 uppercase tracking-wider">
               Role
             </label>
             <select
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full sm:w-auto bg-dark-900 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition"
+              className="w-full sm:w-auto bg-page border border-line rounded-[6px] px-3 py-2.5 text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-colors"
             >
               <option value="EDITOR">Can Edit</option>
               <option value="VIEWER">Can View</option>
@@ -95,22 +95,22 @@ function ShareModal({
       </form>
 
       {/* Collaborators List */}
-      <div className="border-t border-white/10 pt-4 mb-6">
-        <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+      <div className="border-t border-line pt-4 mb-6">
+        <h4 className="text-xs font-semibold font-body text-muted uppercase tracking-wider mb-3">
           People with Access
         </h4>
 
-        <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
+        <div className="space-y-2 max-h-56 overflow-y-auto pr-1 custom-scrollbar">
           {/* Document Owner */}
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02] border border-white/5">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-2 p-2.5 rounded-[6px] bg-panel border border-line">
+            <div className="flex items-center gap-3 min-w-0">
               <Avatar name={owner.name} email={owner.email} size="md" />
-              <div>
-                <p className="text-sm font-semibold text-white flex items-center gap-2">
-                  <span>{owner.name}</span>
-                  <span className="text-xs text-gray-400">(You)</span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-ink flex items-center gap-1.5 truncate">
+                  <span className="truncate">{owner.name}</span>
+                  <span className="text-xs font-normal text-muted">(You)</span>
                 </p>
-                <p className="text-xs text-gray-400">{owner.email}</p>
+                <p className="text-xs text-muted truncate">{owner.email}</p>
               </div>
             </div>
             <Badge variant="primary">Owner</Badge>
@@ -120,36 +120,38 @@ function ShareModal({
           {collaborators.map((collab) => (
             <div
               key={collab.id || collab.userId}
-              className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition"
+              className="flex items-center justify-between gap-2 p-2.5 rounded-[6px] bg-page border border-line hover:bg-panel transition-colors"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <Avatar
                   name={collab.user?.name || 'Collaborator'}
                   email={collab.user?.email}
                   size="md"
                 />
-                <div>
-                  <p className="text-sm font-semibold text-white">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink truncate">
                     {collab.user?.name || collab.user?.email || 'Collaborator'}
                   </p>
-                  <p className="text-xs text-gray-400">{collab.user?.email}</p>
+                  <p className="text-xs text-muted truncate">{collab.user?.email}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <select
                   value={collab.role}
                   onChange={(e) => onUpdateRole(collab.userId, e.target.value)}
-                  className="bg-dark-900 border border-white/10 rounded-lg px-2.5 py-1 text-xs text-gray-200 focus:outline-none focus:border-indigo-500"
+                  className="bg-page border border-line rounded-[6px] px-2.5 py-1 text-xs text-ink focus:outline-none focus:border-accent"
                 >
                   <option value="EDITOR">Can Edit</option>
                   <option value="VIEWER">Can View</option>
                 </select>
 
                 <button
+                  type="button"
                   onClick={() => onRemoveCollaborator(collab.userId)}
                   title="Remove Access"
-                  className="w-7 h-7 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 flex items-center justify-center text-xs transition"
+                  aria-label="Remove Access"
+                  className="w-7 h-7 rounded-[6px] bg-danger-soft hover:bg-danger text-danger hover:text-white border border-danger/25 flex items-center justify-center text-xs transition-colors cursor-pointer"
                 >
                   ✕
                 </button>
@@ -160,8 +162,8 @@ function ShareModal({
       </div>
 
       {/* Copy Link Footer */}
-      <div className="border-t border-white/10 pt-4 flex items-center justify-between gap-3">
-        <div className="text-xs text-gray-400 flex items-center gap-1.5">
+      <div className="border-t border-line pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="text-xs text-muted flex items-center gap-1.5">
           <span>🔗</span>
           <span>Anyone with the link and permissions can access</span>
         </div>

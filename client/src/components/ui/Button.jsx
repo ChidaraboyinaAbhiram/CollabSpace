@@ -12,21 +12,21 @@ function Button({
   className = '',
   ...props
 }) {
-  const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-200 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+  const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-[6px] transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-accent/30 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
 
   const sizeStyles = {
     sm: 'px-3 py-1.5 text-xs gap-1.5',
     md: 'px-4 py-2 text-sm gap-2',
     lg: 'px-5 py-2.5 text-base gap-2.5',
-    icon: 'p-2 rounded-xl'
+    icon: 'p-2 rounded-[6px]'
   };
 
   const variantStyles = {
-    primary: 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/35 border border-indigo-500/30',
-    secondary: 'bg-dark-800 hover:bg-white/10 text-gray-200 hover:text-white border border-white/10',
-    danger: 'bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30',
-    ghost: 'bg-transparent hover:bg-white/5 text-gray-400 hover:text-white border border-transparent',
-    success: 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30'
+    primary: 'bg-accent hover:bg-accent-hover text-white border border-accent',
+    secondary: 'bg-page hover:bg-panel text-ink border border-line',
+    danger: 'bg-danger hover:bg-danger-hover text-white border border-danger',
+    ghost: 'bg-transparent hover:bg-panel text-muted hover:text-ink border border-transparent',
+    success: 'bg-success hover:bg-success-hover text-white border border-success'
   };
 
   return (
@@ -40,7 +40,7 @@ function Button({
       {loading ? (
         <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
       ) : icon ? (
-        <span className="text-base">{icon}</span>
+        <span className="text-sm leading-none">{icon}</span>
       ) : null}
       {children}
     </button>

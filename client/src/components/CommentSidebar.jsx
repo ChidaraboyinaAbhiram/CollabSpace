@@ -49,43 +49,47 @@ function CommentSidebar({
   };
 
   return (
-    <aside className="fixed right-0 top-0 bottom-0 w-80 sm:w-96 bg-dark-900/95 backdrop-blur-2xl border-l border-white/10 z-40 flex flex-col shadow-2xl animate-fadeIn">
+    <aside className="fixed right-0 top-0 bottom-0 w-full sm:w-96 bg-page border-l border-line z-40 flex flex-col shadow-panel animate-fadeIn">
       {/* Sidebar Header */}
-      <div className="p-4 border-b border-white/10 flex items-center justify-between">
+      <div className="p-4 border-b border-line bg-panel flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-lg">💬</span>
-          <h3 className="font-bold text-sm text-white font-grotesk">Comments & Reviews</h3>
-          <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 text-xs font-semibold">
+          <span className="text-base">💬</span>
+          <h3 className="font-semibold text-sm text-ink font-heading">Comments & Reviews</h3>
+          <span className="px-2 py-0.5 rounded-[6px] bg-page border border-line text-accent text-xs font-semibold">
             {activeComments.length}
           </span>
         </div>
 
         <button
+          type="button"
           onClick={onClose}
-          className="w-7 h-7 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition cursor-pointer"
+          aria-label="Close comments"
+          className="w-7 h-7 rounded-[6px] hover:bg-page border border-transparent hover:border-line text-muted hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
         >
           ✕
         </button>
       </div>
 
       {/* Tabs Filter */}
-      <div className="flex border-b border-white/5 bg-dark-800/40 p-1">
+      <div className="flex border-b border-line bg-panel p-1.5 gap-1">
         <button
+          type="button"
           onClick={() => setActiveTab('active')}
-          className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+          className={`flex-1 py-1.5 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer border ${
             activeTab === 'active'
-              ? 'bg-dark-700 text-indigo-400 shadow-sm'
-              : 'text-gray-400 hover:text-white'
+              ? 'bg-page border-line text-accent'
+              : 'bg-transparent border-transparent text-muted hover:text-ink'
           }`}
         >
           Active ({activeComments.length})
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('resolved')}
-          className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+          className={`flex-1 py-1.5 rounded-[6px] text-xs font-semibold transition-colors cursor-pointer border ${
             activeTab === 'resolved'
-              ? 'bg-dark-700 text-emerald-400 shadow-sm'
-              : 'text-gray-400 hover:text-white'
+              ? 'bg-page border-line text-success'
+              : 'bg-transparent border-transparent text-muted hover:text-ink'
           }`}
         >
           Resolved ({resolvedComments.length})
@@ -93,16 +97,18 @@ function CommentSidebar({
       </div>
 
       {/* New Comment Composer (Draft Box) */}
-      <div className="p-4 border-b border-white/10 bg-dark-800/60">
+      <div className="p-4 border-b border-line bg-page">
         {pendingHighlight && (
-          <div className="mb-2.5 p-2 bg-amber-500/10 border-l-2 border-amber-400 rounded-r-lg flex items-center justify-between gap-2">
-            <span className="text-xs text-amber-200/90 italic truncate">
+          <div className="mb-2.5 p-2 bg-highlight/45 border-l-2 border-amber-500 rounded-r-[4px] flex items-center justify-between gap-2">
+            <span className="text-xs text-ink italic truncate">
               "{pendingHighlight.text}"
             </span>
             <button
+              type="button"
               onClick={onClearPendingHighlight}
               title="Remove highlight anchor"
-              className="text-amber-400 hover:text-amber-300 text-xs font-bold cursor-pointer"
+              aria-label="Remove highlight anchor"
+              className="text-ink hover:text-danger text-xs font-bold cursor-pointer shrink-0"
             >
               ✕
             </button>
@@ -119,7 +125,7 @@ function CommentSidebar({
                 : 'Write a general document note or question...'
             }
             rows={2}
-            className="w-full px-3 py-2 bg-dark-900 border border-white/10 focus:border-indigo-500/50 rounded-xl text-xs text-white placeholder-gray-500 focus:outline-none resize-none transition"
+            className="w-full px-3 py-2 bg-page border border-line focus:border-accent focus:ring-2 focus:ring-accent/20 rounded-[6px] text-xs text-ink placeholder-muted/70 focus:outline-none resize-none transition-colors"
           />
 
           <div className="flex items-center justify-end">
@@ -129,7 +135,6 @@ function CommentSidebar({
               size="sm"
               loading={isSubmitting}
               disabled={!newCommentText.trim()}
-              icon="💬"
             >
               Post Comment
             </Button>
@@ -138,17 +143,17 @@ function CommentSidebar({
       </div>
 
       {/* Comments Feed List */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
+      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-panel/60 custom-scrollbar">
         {displayedComments.length === 0 ? (
-          <div className="h-48 flex flex-col items-center justify-center text-center text-gray-500">
+          <div className="h-48 flex flex-col items-center justify-center text-center text-muted">
             <div className="text-3xl mb-2">{activeTab === 'active' ? '💭' : '🎉'}</div>
-            <p className="text-xs font-medium">
+            <p className="text-xs font-medium text-ink">
               {activeTab === 'active'
                 ? 'No active discussions yet.'
                 : 'No resolved comments.'}
             </p>
             {activeTab === 'active' && (
-              <p className="text-[11px] text-gray-600 mt-1">
+              <p className="text-[11px] text-muted mt-1">
                 Highlight text in the editor to start a discussion!
               </p>
             )}
