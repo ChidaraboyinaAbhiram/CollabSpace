@@ -1,6 +1,34 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
+const NAMED_ENTITIES = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  middot: '·',
+  mdash: '—',
+  ndash: '–',
+  hellip: '…',
+};
+
+function decodeHtmlEntities(text = '') {
+  return text.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g, (match, entity) => {
+    if (entity[0] === '#') {
+      const code = entity[1] === 'x' || entity[1] === 'X'
+        ? parseInt(entity.slice(2), 16)
+        : parseInt(entity.slice(1), 10);
+      if (!Number.isNaN(code) && code >= 0 && code <= 0x10ffff) {
+        return String.fromCodePoint(code);
+      }
+      return match;
+    }
+    return NAMED_ENTITIES[entity.toLowerCase()] ?? match;
+  });
+}
+
 function DocumentCard({ doc, onRequestDelete }) {
   const navigate = useNavigate();
 
@@ -21,7 +49,10 @@ function DocumentCard({ doc, onRequestDelete }) {
   };
 
   const previewText = doc.content
-    ? doc.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().substring(0, 140)
+    ? decodeHtmlEntities(doc.content.replace(/<[^>]*>/g, ' '))
+        .replace(/\s+/g, ' ')
+        .trim()
+        .substring(0, 140)
     : '';
 
   return (

@@ -18,6 +18,11 @@
   --radius-base: 6px;
 }
 
+html,
+body {
+  color-scheme: light;
+}
+
 body {
   margin: 0;
   font-family: var(--font-body);
