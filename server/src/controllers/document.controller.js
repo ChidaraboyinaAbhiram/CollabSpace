@@ -6,7 +6,6 @@ const cacheService = require('../services/cache.service');
 const memoryDocuments = new Map();
 const memoryCollaborators = new Map();
 const memoryVersions = new Map();
-let isDbAvailable = true;
 
 // Pre-seed demo documents for Alex and Sarah
 const docDemo1 = {
@@ -40,13 +39,6 @@ const docDemo2 = {
 memoryDocuments.set(docDemo1.id, docDemo1);
 memoryDocuments.set(docDemo2.id, docDemo2);
 
-const withDbTimeout = (promise, ms = 800) => {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('DB Timeout')), ms))
-  ]);
-};
-
 /**
  * Create a new document
  * POST /api/documents
@@ -61,9 +53,9 @@ const createDocument = async (req, res) => {
 
     let newDoc = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        newDoc = await withDbTimeout(
+        newDoc = await prisma.withDbTimeout(
           prisma.document.create({
             data: {
               title: docTitle,
@@ -84,11 +76,11 @@ const createDocument = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable || !newDoc) {
+    if (!prisma.isStrictDbMode && (!prisma.shouldUseDb() || !newDoc)) {
       const docId = crypto.randomUUID();
       newDoc = {
         id: docId,
@@ -134,9 +126,9 @@ const getDocuments = async (req, res) => {
     const userId = req.user?.id || req.user?.userId;
     let docs = [];
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        docs = await withDbTimeout(
+        docs = await prisma.withDbTimeout(
           prisma.document.findMany({
             where: {
               OR: [
@@ -164,11 +156,11 @@ const getDocuments = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       docs = Array.from(memoryDocuments.values())
         .filter(doc => doc.ownerId === userId || (doc.collaborators && doc.collaborators.some(c => c.userId === userId)))
         .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
@@ -221,9 +213,9 @@ const getDocumentById = async (req, res) => {
     // 2. Cache Miss: Query Database / Memory Store
     let doc = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        doc = await withDbTimeout(
+        doc = await prisma.withDbTimeout(
           prisma.document.findUnique({
             where: { id },
             include: {
@@ -239,11 +231,11 @@ const getDocumentById = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       doc = memoryDocuments.get(id) || null;
     }
 
@@ -293,20 +285,20 @@ const updateDocument = async (req, res) => {
 
     let doc = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        doc = await withDbTimeout(
+        doc = await prisma.withDbTimeout(
           prisma.document.findUnique({
             where: { id },
             include: { collaborators: true }
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       doc = memoryDocuments.get(id) || null;
     }
 
@@ -337,9 +329,9 @@ const updateDocument = async (req, res) => {
 
     let updatedDoc = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        updatedDoc = await withDbTimeout(
+        updatedDoc = await prisma.withDbTimeout(
           prisma.document.update({
             where: { id },
             data: updatedData,
@@ -356,11 +348,11 @@ const updateDocument = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable || !updatedDoc) {
+    if (!prisma.isStrictDbMode && (!prisma.shouldUseDb() || !updatedDoc)) {
       updatedDoc = {
         ...doc,
         ...updatedData,
@@ -398,20 +390,20 @@ const shareDocument = async (req, res) => {
 
     let doc = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        doc = await withDbTimeout(
+        doc = await prisma.withDbTimeout(
           prisma.document.findUnique({
             where: { id },
             include: { owner: true, collaborators: { include: { user: true } } }
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       doc = memoryDocuments.get(id) || null;
     }
 
@@ -432,20 +424,20 @@ const shareDocument = async (req, res) => {
     const { memoryUsers } = require('./auth.controller');
     let targetUser = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        targetUser = await withDbTimeout(
+        targetUser = await prisma.withDbTimeout(
           prisma.user.findUnique({
             where: { email: email.toLowerCase().trim() },
             select: { id: true, name: true, email: true }
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       targetUser = memoryUsers.get(email.toLowerCase().trim()) || null;
     }
 
@@ -465,9 +457,9 @@ const shareDocument = async (req, res) => {
 
     let collaborator = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        collaborator = await withDbTimeout(
+        collaborator = await prisma.withDbTimeout(
           prisma.collaborator.upsert({
             where: {
               userId_documentId: {
@@ -487,11 +479,11 @@ const shareDocument = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable || !collaborator) {
+    if (!prisma.isStrictDbMode && (!prisma.shouldUseDb() || !collaborator)) {
       const collabId = crypto.randomUUID();
       collaborator = {
         id: collabId,
@@ -541,15 +533,15 @@ const updateCollaboratorRole = async (req, res) => {
 
     let doc = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        doc = await withDbTimeout(prisma.document.findUnique({ where: { id } }));
+        doc = await prisma.withDbTimeout(prisma.document.findUnique({ where: { id } }));
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       doc = memoryDocuments.get(id) || null;
     }
 
@@ -562,9 +554,9 @@ const updateCollaboratorRole = async (req, res) => {
 
     let updatedCollab = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        updatedCollab = await withDbTimeout(
+        updatedCollab = await prisma.withDbTimeout(
           prisma.collaborator.update({
             where: {
               userId_documentId: {
@@ -577,11 +569,11 @@ const updateCollaboratorRole = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable || !updatedCollab) {
+    if (!prisma.isStrictDbMode && (!prisma.shouldUseDb() || !updatedCollab)) {
       const collab = doc.collaborators?.find(c => c.userId === targetUserId);
       if (collab) {
         collab.role = role;
@@ -616,15 +608,15 @@ const removeCollaborator = async (req, res) => {
 
     let doc = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        doc = await withDbTimeout(prisma.document.findUnique({ where: { id } }));
+        doc = await prisma.withDbTimeout(prisma.document.findUnique({ where: { id } }));
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       doc = memoryDocuments.get(id) || null;
     }
 
@@ -638,9 +630,9 @@ const removeCollaborator = async (req, res) => {
       });
     }
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        await withDbTimeout(
+        await prisma.withDbTimeout(
           prisma.collaborator.delete({
             where: {
               userId_documentId: {
@@ -651,11 +643,11 @@ const removeCollaborator = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable && doc) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb() && doc) {
       doc.collaborators = doc.collaborators?.filter(c => c.userId !== targetUserId) || [];
       memoryDocuments.set(id, doc);
     }
@@ -686,15 +678,15 @@ const deleteDocument = async (req, res) => {
 
     let doc = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        doc = await withDbTimeout(prisma.document.findUnique({ where: { id } }));
+        doc = await prisma.withDbTimeout(prisma.document.findUnique({ where: { id } }));
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       doc = memoryDocuments.get(id) || null;
     }
 
@@ -712,15 +704,15 @@ const deleteDocument = async (req, res) => {
       });
     }
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        await withDbTimeout(prisma.document.delete({ where: { id } }));
+        await prisma.withDbTimeout(prisma.document.delete({ where: { id } }));
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       memoryDocuments.delete(id);
     }
 

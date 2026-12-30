@@ -3,9 +3,8 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const prisma = require('../config/db');
 
-// In-memory fallback user store (used when local PostgreSQL is not running yet)
+// In-memory fallback user store (used only when local PostgreSQL is not running)
 const memoryUsers = new Map();
-let isDbAvailable = true;
 
 // Pre-seed default demo accounts for instant local testing
 const defaultPasswordHash = bcrypt.hashSync('SecurePassword123!', 10);
@@ -31,13 +30,6 @@ const sarahDemo = {
 
 memoryUsers.set('alex@collabspace.com', alexDemo);
 memoryUsers.set('sarah@collabspace.com', sarahDemo);
-
-const withDbTimeout = (promise, ms = 400) => {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('DB Timeout')), ms))
-  ]);
-};
 
 // Helper to generate JWT token with full user payload
 const generateToken = (user) => {
@@ -78,21 +70,24 @@ const register = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
     let existingUser = null;
+    let dbUsed = false;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        existingUser = await withDbTimeout(
+        existingUser = await prisma.withDbTimeout(
           prisma.user.findUnique({
             where: { email: normalizedEmail }
-          }),
-          400
+          })
         );
+        prisma.markDbUp();
+        dbUsed = true;
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown();
+        if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!dbUsed) {
       existingUser = memoryUsers.get(normalizedEmail) || null;
     }
 
@@ -109,9 +104,9 @@ const register = async (req, res) => {
 
     let newUser = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        newUser = await withDbTimeout(
+        newUser = await prisma.withDbTimeout(
           prisma.user.create({
             data: {
               name: name.trim(),
@@ -124,15 +119,16 @@ const register = async (req, res) => {
               email: true,
               createdAt: true
             }
-          }),
-          400
+          })
         );
+        prisma.markDbUp();
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown();
+        if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable || !newUser) {
+    if (!newUser && !prisma.isStrictDbMode) {
       newUser = {
         id: crypto.randomUUID(),
         name: name.trim(),
@@ -184,21 +180,24 @@ const login = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
     let user = null;
+    let dbUsed = false;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        user = await withDbTimeout(
+        user = await prisma.withDbTimeout(
           prisma.user.findUnique({
             where: { email: normalizedEmail }
-          }),
-          400
+          })
         );
+        prisma.markDbUp();
+        dbUsed = true;
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown();
+        if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!dbUsed) {
       user = memoryUsers.get(normalizedEmail) || null;
     }
 

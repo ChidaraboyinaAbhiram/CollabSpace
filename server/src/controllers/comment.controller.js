@@ -3,14 +3,6 @@ const crypto = require('crypto');
 
 // In-memory fallback comment store for development
 const memoryComments = new Map();
-let isDbAvailable = true;
-
-const withDbTimeout = (promise, ms = 800) => {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('DB Timeout')), ms))
-  ]);
-};
 
 /**
  * Create a comment or reply
@@ -31,9 +23,9 @@ const createComment = async (req, res) => {
 
     let newComment = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        newComment = await withDbTimeout(
+        newComment = await prisma.withDbTimeout(
           prisma.comment.create({
             data: {
               content: content.trim(),
@@ -57,11 +49,11 @@ const createComment = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!newComment) {
+    if (!newComment && !prisma.isStrictDbMode) {
       const commentId = crypto.randomUUID();
       newComment = {
         id: commentId,
@@ -108,9 +100,9 @@ const getComments = async (req, res) => {
     const { id: documentId } = req.params;
     let comments = [];
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        comments = await withDbTimeout(
+        comments = await prisma.withDbTimeout(
           prisma.comment.findMany({
             where: {
               documentId,
@@ -131,11 +123,11 @@ const getComments = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       const allComments = Array.from(memoryComments.values()).filter(
         (c) => c.documentId === documentId
       );
@@ -175,19 +167,19 @@ const resolveComment = async (req, res) => {
 
     let targetComment = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        targetComment = await withDbTimeout(
+        targetComment = await prisma.withDbTimeout(
           prisma.comment.findUnique({
             where: { id: commentId }
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       targetComment = memoryComments.get(commentId) || null;
     }
 
@@ -201,9 +193,9 @@ const resolveComment = async (req, res) => {
     const newResolvedState = resolved !== undefined ? Boolean(resolved) : !targetComment.resolved;
     let updated = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        updated = await withDbTimeout(
+        updated = await prisma.withDbTimeout(
           prisma.comment.update({
             where: { id: commentId },
             data: { resolved: newResolvedState },
@@ -218,11 +210,11 @@ const resolveComment = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable || !updated) {
+    if (!prisma.isStrictDbMode && (!prisma.shouldUseDb() || !updated)) {
       targetComment.resolved = newResolvedState;
       targetComment.updatedAt = new Date().toISOString();
       memoryComments.set(commentId, targetComment);
@@ -254,20 +246,20 @@ const deleteComment = async (req, res) => {
 
     let targetComment = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        targetComment = await withDbTimeout(
+        targetComment = await prisma.withDbTimeout(
           prisma.comment.findUnique({
             where: { id: commentId },
             include: { document: true }
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       targetComment = memoryComments.get(commentId) || null;
     }
 
@@ -288,19 +280,19 @@ const deleteComment = async (req, res) => {
       });
     }
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        await withDbTimeout(
+        await prisma.withDbTimeout(
           prisma.comment.delete({
             where: { id: commentId }
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       memoryComments.delete(commentId);
       for (const [key, val] of memoryComments.entries()) {
         if (val.parentId === commentId) {

@@ -4,14 +4,6 @@ const { memoryDocuments } = require('./document.controller');
 
 // In-memory fallback version store for development
 const memoryVersions = new Map();
-let isDbAvailable = true;
-
-const withDbTimeout = (promise, ms = 800) => {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('DB Timeout')), ms))
-  ]);
-};
 
 /**
  * Capture a new version snapshot
@@ -25,20 +17,19 @@ const createVersion = async (req, res) => {
 
     let doc = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        doc = await withDbTimeout(
+        doc = await prisma.withDbTimeout(
           prisma.document.findUnique({
             where: { id: documentId }
-          }),
-          400
+          })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       doc = memoryDocuments.get(documentId) || null;
     }
 
@@ -57,9 +48,9 @@ const createVersion = async (req, res) => {
 
     let newVersion = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        newVersion = await withDbTimeout(
+        newVersion = await prisma.withDbTimeout(
           prisma.documentVersion.create({
             data: {
               title: doc.title,
@@ -73,15 +64,14 @@ const createVersion = async (req, res) => {
                 select: { id: true, name: true, email: true }
               }
             }
-          }),
-          400
+          })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable || !newVersion) {
+    if (!prisma.isStrictDbMode && (!prisma.shouldUseDb() || !newVersion)) {
       const versionId = crypto.randomUUID();
       newVersion = {
         id: versionId,
@@ -123,9 +113,9 @@ const getVersions = async (req, res) => {
     const { id: documentId } = req.params;
     let versions = [];
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        versions = await withDbTimeout(
+        versions = await prisma.withDbTimeout(
           prisma.documentVersion.findMany({
             where: { documentId },
             include: {
@@ -137,11 +127,11 @@ const getVersions = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       versions = Array.from(memoryVersions.values())
         .filter((v) => v.documentId === documentId)
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -170,9 +160,9 @@ const getVersionById = async (req, res) => {
     const { versionId } = req.params;
     let version = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        version = await withDbTimeout(
+        version = await prisma.withDbTimeout(
           prisma.documentVersion.findUnique({
             where: { id: versionId },
             include: {
@@ -183,11 +173,11 @@ const getVersionById = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       version = memoryVersions.get(versionId) || null;
     }
 
@@ -223,20 +213,20 @@ const restoreVersion = async (req, res) => {
     let targetVersion = null;
     let currentDoc = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        [targetVersion, currentDoc] = await withDbTimeout(
+        [targetVersion, currentDoc] = await prisma.withDbTimeout(
           Promise.all([
             prisma.documentVersion.findUnique({ where: { id: versionId } }),
             prisma.document.findUnique({ where: { id: documentId } })
           ])
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       targetVersion = memoryVersions.get(versionId) || null;
       currentDoc = memoryDocuments.get(documentId) || null;
     }
@@ -259,9 +249,9 @@ const restoreVersion = async (req, res) => {
     const backupName = `Pre-Restore Backup (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
     let backupVersion = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        backupVersion = await withDbTimeout(
+        backupVersion = await prisma.withDbTimeout(
           prisma.documentVersion.create({
             data: {
               title: currentDoc.title,
@@ -273,11 +263,11 @@ const restoreVersion = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable) {
+    if (!prisma.isStrictDbMode && !prisma.shouldUseDb()) {
       const bId = crypto.randomUUID();
       backupVersion = {
         id: bId,
@@ -294,9 +284,9 @@ const restoreVersion = async (req, res) => {
     // 2. Update Active Document with Restored State
     let updatedDoc = null;
 
-    if (isDbAvailable) {
+    if (prisma.shouldUseDb()) {
       try {
-        updatedDoc = await withDbTimeout(
+        updatedDoc = await prisma.withDbTimeout(
           prisma.document.update({
             where: { id: documentId },
             data: {
@@ -313,11 +303,11 @@ const restoreVersion = async (req, res) => {
           })
         );
       } catch (dbErr) {
-        isDbAvailable = false;
+        prisma.markDbDown(); if (prisma.isStrictDbMode) throw dbErr;
       }
     }
 
-    if (!isDbAvailable || !updatedDoc) {
+    if (!prisma.isStrictDbMode && (!prisma.shouldUseDb() || !updatedDoc)) {
       currentDoc.title = targetVersion.title;
       currentDoc.content = targetVersion.content || '';
       currentDoc.updatedAt = new Date().toISOString();

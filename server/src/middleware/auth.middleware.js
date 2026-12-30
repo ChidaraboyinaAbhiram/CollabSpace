@@ -2,14 +2,6 @@ const jwt = require('jsonwebtoken');
 const prisma = require('../config/db');
 const { memoryUsers } = require('../controllers/auth.controller');
 
-let isDbOnline = true;
-const withDbTimeout = (promise, ms = 500) => {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('DB Timeout')), ms))
-  ]);
-};
-
 /**
  * Authentication middleware to verify JWT token in Authorization header
  */
@@ -33,9 +25,9 @@ const authenticateToken = async (req, res, next) => {
 
     let user = null;
 
-    if (isDbOnline) {
+    if (prisma.shouldUseDb()) {
       try {
-        user = await withDbTimeout(
+        user = await prisma.withDbTimeout(
           prisma.user.findUnique({
             where: { id: userId },
             select: {
@@ -44,16 +36,23 @@ const authenticateToken = async (req, res, next) => {
               email: true,
               createdAt: true
             }
-          }),
-          400
+          })
         );
+        prisma.markDbUp();
       } catch (dbErr) {
-        isDbOnline = false;
+        prisma.markDbDown();
+        if (prisma.isStrictDbMode) {
+          console.error('JWT Auth DB Error:', dbErr.message);
+          return res.status(503).json({
+            status: 'error',
+            message: 'Database temporarily unavailable. Please try again.'
+          });
+        }
       }
     }
 
-    // Look up user in memory store if database is offline or user not found in DB
-    if (!user && memoryUsers) {
+    // Look up user in memory store only in non-production local offline fallback mode
+    if (!user && !prisma.isStrictDbMode && memoryUsers) {
       for (const memUser of memoryUsers.values()) {
         if (memUser.id === userId) {
           user = {
