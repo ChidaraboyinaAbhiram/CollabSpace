@@ -13,15 +13,15 @@ function TypingIndicator({ typingUsers = [] }) {
   }
 
   return (
-    <div className="fixed bottom-6 left-8 z-30 flex items-center gap-2.5 px-3.5 py-1.5 bg-dark-800/90 backdrop-blur-md border border-indigo-500/30 rounded-full shadow-lg shadow-indigo-500/10 text-xs text-gray-300 animate-fadeIn">
+    <div className="fixed bottom-5 left-6 z-30 flex items-center gap-2.5 px-3.5 py-1.5 bg-page border border-line rounded-[6px] shadow-soft text-xs text-ink animate-fadeIn">
       {/* Animated Bouncing Dots */}
       <div className="flex items-center gap-1">
-        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '0ms' }}></span>
-        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '150ms' }}></span>
-        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce" style={{ animationDelay: '300ms' }}></span>
+        <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: '0ms' }}></span>
+        <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: '150ms' }}></span>
+        <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: '300ms' }}></span>
       </div>
 
-      <span className="font-medium text-indigo-300">{message}</span>
+      <span className="font-medium text-accent">{message}</span>
     </div>
   );
 }

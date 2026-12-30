@@ -4,8 +4,7 @@ import { useNavigate } from 'react-router-dom';
 function DocumentCard({ doc, onRequestDelete }) {
   const navigate = useNavigate();
 
-  const handleCardClick = () => {
-    // In Sprint 3, this navigates to the rich text editor
+  const handleRowClick = () => {
     navigate(`/document/${doc.id}`);
   };
 
@@ -15,52 +14,70 @@ function DocumentCard({ doc, onRequestDelete }) {
     return date.toLocaleDateString(undefined, {
       month: 'short',
       day: 'numeric',
+      year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
     });
   };
 
+  const previewText = doc.content
+    ? doc.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().substring(0, 140)
+    : '';
+
   return (
-    <div className="group relative bg-dark-800/70 hover:bg-dark-800 border border-white/5 hover:border-indigo-500/30 rounded-2xl p-5 shadow-lg hover:shadow-2xl hover:shadow-indigo-500/10 transition-all duration-300 flex flex-col justify-between cursor-pointer">
-      
-      {/* Top Details & Delete Action */}
-      <div onClick={handleCardClick}>
-        <div className="flex items-start justify-between mb-4">
-          <div className="w-12 h-12 rounded-xl bg-dark-900/80 border border-white/10 flex items-center justify-center text-2xl group-hover:scale-110 group-hover:border-indigo-500/40 transition-transform duration-200">
-            {doc.icon || '📄'}
-          </div>
-          
+    <div
+      onClick={handleRowClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleRowClick();
+        }
+      }}
+      className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 bg-page hover:bg-panel border-b border-line last:border-b-0 transition-colors duration-150 cursor-pointer focus:outline-none focus:bg-panel"
+    >
+      {/* Icon, Title & Preview */}
+      <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+        <div className="w-9 h-9 rounded-[6px] bg-panel border border-line flex items-center justify-center text-lg shrink-0">
+          {doc.icon || '📄'}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <h3 className="font-semibold font-heading text-ink text-[15px] group-hover:text-accent transition-colors truncate">
+            {doc.title || 'Untitled Document'}
+          </h3>
+          <p className="text-muted text-xs truncate mt-0.5">
+            {previewText || 'Empty document. Click to start writing...'}
+          </p>
+        </div>
+      </div>
+
+      {/* Date & Actions */}
+      <div className="flex items-center justify-between sm:justify-end gap-4 pl-12 sm:pl-0 shrink-0">
+        <span className="text-xs text-muted whitespace-nowrap">
+          {formatDate(doc.updatedAt || doc.createdAt)}
+        </span>
+
+        <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onRequestDelete(doc);
             }}
             title="Delete Document"
-            className="opacity-0 group-hover:opacity-100 p-2 text-gray-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all duration-200"
+            aria-label={`Delete ${doc.title || 'Untitled Document'}`}
+            className="sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 px-2 py-1 text-muted hover:text-danger hover:bg-danger-soft rounded-[6px] text-xs font-medium transition-colors cursor-pointer"
           >
-            🗑️
+            Delete
           </button>
+
+          <span className="text-xs font-semibold text-accent hidden sm:inline">
+            Open →
+          </span>
         </div>
-
-        <h3 className="font-semibold text-white text-base group-hover:text-indigo-300 transition duration-200 truncate mb-1">
-          {doc.title || 'Untitled Document'}
-        </h3>
-        <p className="text-gray-400 text-xs line-clamp-2 min-h-[32px]">
-          {doc.content ? doc.content.substring(0, 80) : 'Empty document. Click to start writing...'}
-        </p>
       </div>
-
-      {/* Footer Meta */}
-      <div 
-        onClick={handleCardClick}
-        className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-[11px] text-gray-500"
-      >
-        <span>Updated {formatDate(doc.updatedAt || doc.createdAt)}</span>
-        <span className="text-indigo-400/80 group-hover:translate-x-1 transition-transform duration-200">
-          Open →
-        </span>
-      </div>
-
     </div>
   );
 }
