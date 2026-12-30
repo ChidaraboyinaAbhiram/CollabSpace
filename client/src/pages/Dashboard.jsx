@@ -155,7 +155,7 @@ function Dashboard() {
         {/* Filter Tabs */}
         <nav
           aria-label="Document filters"
-          className="flex items-center gap-1 border-b border-line mb-6 overflow-x-auto"
+          className="flex items-center gap-1 border-b border-line mb-6 overflow-x-auto overflow-y-hidden"
         >
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
@@ -164,7 +164,7 @@ function Dashboard() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors cursor-pointer ${
+                className={`px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                   isActive
                     ? 'border-accent text-accent'
                     : 'border-transparent text-muted hover:text-ink'
